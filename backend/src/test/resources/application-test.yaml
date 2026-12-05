@@ -1,0 +1,7 @@
+open-id-connect:
+    roles:
+        EXPERT:
+            SEARCH_SITE:
+            SCAN:
+            WEAKEN: "WORD_SEARCH, PASSWORD, TANGLE, NETWALK, TAR, SWEEPER"
+            STEALTH: 20

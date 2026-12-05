@@ -31,7 +31,7 @@ enum class ConfigItem(
     HACKER_SCRIPT_LOCKOUT_DURATION(EVERYONE, "01:00:00", ::validDuration),
     HACKER_SCRIPT_LOAD_DURING_RUN(EVERYONE, "false", ::validBoolean),
     HACKER_DEFAULT_SPEED(EVERYONE, "4", ::validHackerSpeed),
-    HACKER_DEFAULT_LANGUAGE(EVERYONE, "en", ::validLanguage),
+    HACKER_DEFAULT_LANGUAGE(EVERYONE, "fr", ::validLanguage),
 
     LOGIN_PATH(EVERYONE, "/login", ::notEmpty, ::loginPathMessage),
     LOGIN_PASSWORD(ADMIN, "", ::validPassword, ::loginPasswordMessage),

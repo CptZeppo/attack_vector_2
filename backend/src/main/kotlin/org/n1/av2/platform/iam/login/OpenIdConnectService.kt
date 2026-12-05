@@ -9,10 +9,12 @@ import org.n1.av2.hacker.skill.SkillType.*
 import org.n1.av2.platform.config.ConfigItem
 import org.n1.av2.platform.config.ConfigService
 import org.n1.av2.platform.i18n.I18n
+import org.n1.av2.platform.iam.UserPrincipal
 import org.n1.av2.platform.iam.user.HackerIcon
 import org.n1.av2.platform.iam.user.UserEntity
 import org.n1.av2.platform.iam.user.UserEntityService
 import org.n1.av2.platform.iam.user.UserType
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.oauth2.jwt.Jwt
@@ -27,7 +29,7 @@ class OpenIdConnectUserInfos(
     val userName: String,
     val type: UserType,
     val characterName: String,
-    val skills: List<SkillType>,
+    val skills: List<Pair<SkillType, String?>>,
     val useTemplatedSkills: Boolean
 )
 
@@ -48,7 +50,8 @@ class OpenIdConnectService(
     private val httpClient: HttpClient,
     private val jwtDecoderProvider: OpenIdConnectJwtDecoderProvider,
     private val jsonMapper: JsonMapper,
-    private val i18n: I18n
+    private val i18n: I18n,
+    private val properties: OpenIdConnectProperties,
 ) {
     fun getLoginUrl(redirectUri: String): String {
         val baseUrl = configService.get(ConfigItem.LARP_SPECIFIC_OPENID_CONNECT_URL)
@@ -165,7 +168,7 @@ class OpenIdConnectService(
         if (openIdConnectUserInfos.useTemplatedSkills) {
             skillService.createDefaultSkills(user.id)
         }
-        openIdConnectUserInfos.skills.forEach { skillService.addOrUpdateSkillForUser(user.id, it) }
+        openIdConnectUserInfos.skills.forEach { skillService.addOrUpdateSkillForUser(user.id, it.first, it.second) }
     }
 
 
@@ -213,16 +216,9 @@ class OpenIdConnectService(
         return roles.filterIsInstance<String>().toSet()
     }
 
-    private fun mapSkills(jwt: Jwt, clientId: String): List<SkillType> {
-        if (hasRole(jwt, clientId, "SITE_ADMIN")) {
-            return listOf(SEARCH_SITE, SCAN, CREATE_SITE)
-        }
-
-        if (hasRole(jwt, clientId, "HACKER")) {
-            return listOf(SEARCH_SITE, SCAN)
-        }
-
-        return listOf()
+    private fun mapSkills(jwt: Jwt, clientId: String): List<Pair<SkillType, String?>> {
+       return getRolesFromToken(jwt, clientId)
+            .flatMap { role -> properties.getSkillsFromRole(role) }
     }
 }
 

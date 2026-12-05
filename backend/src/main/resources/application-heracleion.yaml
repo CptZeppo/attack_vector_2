@@ -1,0 +1,36 @@
+server.port: 8080
+server.tomcat.use-relative-redirects: true
+
+spring.servlet.multipart:
+    file-size-threshold: 2KB
+    max-file-size: 10MB
+    max-request-size: 15MB
+
+spring.data.mongodb.auto-index-creation: true
+
+http-client.log-request: false
+
+cors:
+    allowedOrigins: "http://localhost,http://localhost:3000,https://av.eosfrontier.space,https://eosfrontier.space"
+
+open-id-connect:
+    roles:
+        NOOB:
+            SEARCH_SITE:
+            SCAN:
+        DOXER:
+            SEARCH_SITE:
+            SCAN:
+            SCRIPT_CREDITS:
+        HACKTIVISTE:
+            SEARCH_SITE:
+            SCAN:
+            SCRIPT_CREDITS: 0
+            STEALTH: 20
+            WEAKEN: "WORD_SEARCH, PASSWORD, TANGLE, NETWALK, TAR, SWEEPER"
+        CRYPTOLOGISTE:
+            SEARCH_SITE:
+            SCAN:
+            SCRIPT_CREDITS: 0
+            STEALTH: 30
+            WEAKEN: "WORD_SEARCH, PASSWORD, TANGLE, NETWALK, TAR, SWEEPER"

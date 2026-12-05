@@ -49,6 +49,18 @@ class OpenIdConnectServiceTest {
 
     private val signingKey: RSAKey = RSAKeyGenerator(2048).keyID("key-1").generate()
     private var publishedKeys: List<RSAKey> = emptyList()
+    private val roles = hashMapOf(
+        Pair<String, Map<SkillType, String?>>("HACKER", hashMapOf(
+            Pair<SkillType, String?>(SkillType.SEARCH_SITE, null),
+            Pair<SkillType, String?>(SkillType.SCAN, null),
+        )),
+        Pair<String, Map<SkillType, String?>>("SITE_ADMIN", hashMapOf(
+            Pair<SkillType, String?>(SkillType.SEARCH_SITE, null),
+            Pair<SkillType, String?>(SkillType.SCAN, null),
+            Pair<SkillType, String?>(SkillType.CREATE_SITE, null),
+            )),
+        )
+    private val properties = OpenIdConnectProperties(roles);
 
     private lateinit var jwksServer: HttpServer
     private lateinit var issuer: String
@@ -80,6 +92,7 @@ class OpenIdConnectServiceTest {
 
         every { configService.get(ConfigItem.LARP_SPECIFIC_OPENID_CONNECT_URL) } returns protocolUrl
         every { configService.get(ConfigItem.LARP_SPECIFIC_OPENID_CONNECT_CLIENT_ID) } returns CLIENT_ID
+        every { i18n.defaultLanguage() } returns "en"
 
         service = OpenIdConnectService(
             configService,
@@ -89,7 +102,8 @@ class OpenIdConnectServiceTest {
             httpClient,
             OpenIdConnectJwtDecoderProvider(configService),
             JsonMapper.builder().build(),
-            i18n
+            i18n,
+            properties
         )
     }
 
