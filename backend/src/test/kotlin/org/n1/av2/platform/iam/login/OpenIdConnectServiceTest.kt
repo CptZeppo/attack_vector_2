@@ -59,6 +59,12 @@ class OpenIdConnectServiceTest {
             Pair<SkillType, String?>(SkillType.SCAN, null),
             Pair<SkillType, String?>(SkillType.CREATE_SITE, null),
             )),
+        Pair<String, Map<SkillType, String?>>("EXPERT", hashMapOf(
+            Pair<SkillType, String?>(SkillType.SEARCH_SITE, null),
+            Pair<SkillType, String?>(SkillType.SCAN, null),
+            Pair<SkillType, String?>(SkillType.WEAKEN, "WORD_SEARCH, PASSWORD, TANGLE, NETWALK, TAR, SWEEPER"),
+            Pair<SkillType, String?>(SkillType.STEALTH, "20"),
+        )),
         )
     private val properties = OpenIdConnectProperties(roles);
 
@@ -124,6 +130,19 @@ class OpenIdConnectServiceTest {
         assertThat(user.type).isEqualTo(UserType.HACKER)
         verify { hackerEntityService.createHacker(user, HackerIcon.FROG, "The One") }
         verify { listOf(SkillType.SEARCH_SITE, SkillType.SCAN).forEach { skillService.addOrUpdateSkillForUser(user.id, it) } }
+    }
+
+    @Test
+    fun `login map skills from roles with values`() {
+        givenIdpReturnsToken(buildToken(clientRoles = emptyList(), realmRoles = listOf("EXPERT")))
+        givenNoExistingUserOrHacker()
+
+        val user = service.login("auth-code", "http://localhost/callback")!!
+
+        assertThat(user.type).isEqualTo(UserType.HACKER)
+        verify { listOf(SkillType.SEARCH_SITE, SkillType.SCAN).forEach { skillService.addOrUpdateSkillForUser(user.id, it) } }
+        verify { skillService.addOrUpdateSkillForUser(user.id, SkillType.WEAKEN, "WORD_SEARCH, PASSWORD, TANGLE, NETWALK, TAR, SWEEPER") }
+        verify { skillService.addOrUpdateSkillForUser(user.id, SkillType.STEALTH, "20") }
     }
 
     @Test
@@ -212,6 +231,6 @@ class OpenIdConnectServiceTest {
         every { hackerEntityService.findForUserOrNull(any()) } returns null
         every { hackerEntityService.createHacker(any(), any(), any()) } just Runs
         every { hackerEntityService.findForUser(any()) } returns Hacker("hacker-1", "user-1", HackerIcon.FROG, "The One")
-        every { skillService.addOrUpdateSkillForUser(any(), any()) } just Runs
+        every { skillService.addOrUpdateSkillForUser(any(), any(), any()) } just Runs
     }
 }
