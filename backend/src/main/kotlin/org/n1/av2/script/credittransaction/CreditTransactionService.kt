@@ -49,9 +49,9 @@ class CreditTransactionService(
         val timestamp: ZonedDateTime,
     )
 
-    fun sendTransactionsForUser(userId: String, toUserId: String? = null) {
+    fun getUiCreditTransaction(userId: String): List<UiCreditTransaction> {
         val transactions = creditTransactionRepo.findByFromUserIdOrToUserId(userId, userId)
-        val uiTransactions = transactions.map {
+        return transactions.map {
 
             val fromUser = userEntityService.getById(it.fromUserId)
             val toUser = userEntityService.getById(it.toUserId)
@@ -65,6 +65,10 @@ class CreditTransactionService(
                 timestamp = it.timestamp,
             )
         }
+    }
+
+    fun sendTransactionsForUser(userId: String, toUserId: String? = null) {
+        val uiTransactions = getUiCreditTransaction(userId)
         if (toUserId == null) {
             connectionService.reply(SERVER_RECEIVE_CREDITS_TRANSACTIONS, uiTransactions)
         } else {

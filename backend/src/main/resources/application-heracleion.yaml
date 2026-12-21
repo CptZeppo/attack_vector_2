@@ -1,17 +1,6 @@
-server.port: 8080
-server.tomcat.use-relative-redirects: true
+http-client.log-request: true
 
-spring.servlet.multipart:
-    file-size-threshold: 2KB
-    max-file-size: 10MB
-    max-request-size: 15MB
-
-spring.data.mongodb.auto-index-creation: true
-
-http-client.log-request: false
-
-cors:
-    allowedOrigins: "http://localhost,http://localhost:3000,https://av.eosfrontier.space,https://eosfrontier.space"
+development: true
 
 open-id-connect:
     roles:
@@ -34,3 +23,5 @@ open-id-connect:
             SCRIPT_CREDITS: 0
             STEALTH: 30
             WEAKEN: "WORD_SEARCH, PASSWORD, TANGLE, NETWALK, TAR, SWEEPER"
+        ADC:
+            SCRIPT_CREDITS: 0

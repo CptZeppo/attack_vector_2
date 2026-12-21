@@ -37,6 +37,7 @@ data class UserPreferences(
 interface UserEntityRepo : CrudRepository<UserEntity, String> {
     fun findByNameIgnoreCase(userName: String): UserEntity?
     fun findByExternalId(externalId: String): UserEntity?
+    fun findAllByTag(tag: UserTag): List<UserEntity>
 }
 
 

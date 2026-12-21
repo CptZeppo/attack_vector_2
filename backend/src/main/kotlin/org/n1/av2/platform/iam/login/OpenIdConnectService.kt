@@ -5,16 +5,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import org.n1.av2.hacker.hacker.HackerEntityService
 import org.n1.av2.hacker.skill.SkillService
 import org.n1.av2.hacker.skill.SkillType
-import org.n1.av2.hacker.skill.SkillType.*
 import org.n1.av2.platform.config.ConfigItem
 import org.n1.av2.platform.config.ConfigService
 import org.n1.av2.platform.i18n.I18n
-import org.n1.av2.platform.iam.UserPrincipal
-import org.n1.av2.platform.iam.user.HackerIcon
-import org.n1.av2.platform.iam.user.UserEntity
-import org.n1.av2.platform.iam.user.UserEntityService
-import org.n1.av2.platform.iam.user.UserType
-import org.springframework.beans.factory.annotation.Value
+import org.n1.av2.platform.iam.user.*
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.oauth2.jwt.Jwt
@@ -30,7 +24,8 @@ class OpenIdConnectUserInfos(
     val type: UserType,
     val characterName: String,
     val skills: List<Pair<SkillType, String?>>,
-    val useTemplatedSkills: Boolean
+    val useTemplatedSkills: Boolean,
+    val tag: UserTag = UserTag.REGULAR,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -147,7 +142,7 @@ class OpenIdConnectService(
         }
 
         val name = userEntityService.findFreeUserName(userInfos.userName)
-        return userEntityService.createUser(name, userInfos.type, userInfos.externalId, language = i18n.defaultLanguage())
+        return userEntityService.createUser(name, userInfos.type, userInfos.externalId, userInfos.tag, i18n.defaultLanguage())
     }
 
 
@@ -181,8 +176,9 @@ class OpenIdConnectService(
         val type = getUserType(jwt, clientId)
         val skills = mapSkills(jwt, clientId)
         val useTemplatedSkills = hasRole(jwt, clientId, "USE_TEMPLATE_SKILLS")
+        val tag = getUserTag(jwt, clientId)
 
-        return OpenIdConnectUserInfos(id, userName, type, characterName, skills, useTemplatedSkills)
+        return OpenIdConnectUserInfos(id, userName, type, characterName, skills, useTemplatedSkills, tag)
     }
 
     private fun getUserType(jwt: Jwt, clientId: String): UserType {
@@ -190,6 +186,13 @@ class OpenIdConnectService(
             return UserType.GM
         }
         return UserType.HACKER
+    }
+
+    private fun getUserTag(jwt: Jwt, clientId: String): UserTag {
+        if (hasRole(jwt, clientId, "EXTERNAL_SYSTEM")) {
+            return UserTag.EXTERNAL_SYSTEM
+        }
+        return UserTag.REGULAR
     }
 
     private fun hasRole(jwt: Jwt, clientId: String, roleName: String): Boolean {
@@ -217,7 +220,7 @@ class OpenIdConnectService(
     }
 
     private fun mapSkills(jwt: Jwt, clientId: String): List<Pair<SkillType, String?>> {
-       return getRolesFromToken(jwt, clientId)
+        return getRolesFromToken(jwt, clientId)
             .flatMap { role -> properties.getSkillsFromRole(role) }
     }
 }
