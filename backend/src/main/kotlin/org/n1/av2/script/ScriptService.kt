@@ -360,15 +360,15 @@ class ScriptService(
         val scriptAccess = scriptAccessService.getById(scriptAccessId)
 
         if (scriptAccess.price == null) {
-            error("Script access does not have a price.")
+            error(i18n.t("script.no-price"))
         }
         if (!skillService.currentUserHasSkill(SkillType.SCRIPT_CREDITS)) {
-            error("You do not have the required skill to buy scripts.")
+            error(i18n.t("script.no-skill"))
         }
 
         val hacker = hackerEntityService.findForUser(currentUserService.userEntity)
         if (scriptAccess.price > hacker.scriptCredits) {
-            error("Not enough money to buy this script.")
+            error(i18n.t("script.no-money"))
             return
         }
 
@@ -383,19 +383,19 @@ class ScriptService(
     }
 
     fun transferScriptCredits(receiver: String, amount: Int) {
-        if (amount <= 0) error("Amount must be greater than 0.")
+        if (amount <= 0) error(i18n.t("credit.transfert-0"))
 
         val receiverUser = userEntityService.findByNameIgnoreCase(receiver)
         if (receiverUser == null || receiverUser.type != UserType.HACKER) {
-            error("Hacker not found: $receiver")
+            error(i18n.t("credit.hacker-not-found ", receiver))
         }
         val sender = hackerEntityService.findForUser(currentUserService.userEntity)
         if (sender.scriptCredits < amount) {
-            error("Balance too low.")
+            error(i18n.t("credit.balance-too-low"))
         }
 
         if (!skillService.userHasSkill(receiverUser.id, SkillType.SCRIPT_CREDITS)) {
-            error("${receiverUser.name} does not have the skill to receive credits.")
+            error(i18n.t("credit.no-skill", receiverUser.name))
         }
         val receiver = hackerEntityService.findForUser(receiverUser)
 

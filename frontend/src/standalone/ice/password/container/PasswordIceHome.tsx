@@ -11,6 +11,7 @@ import {ice} from "../../../StandaloneGlobals";
 import {IceTitle} from "../../common/IceTitle";
 import {IceStrength} from "../../../../common/model/IceStrength";
 import {CloseTabButton} from "../../common/CloseTabButton";
+import {useTranslate} from "../../../../common/i18n/i18n";
 
 
 export const PasswordIceHome = () => {
@@ -73,10 +74,11 @@ export const PasswordIceHome = () => {
 
 
 const PasswordHint = () => {
+    const t = useTranslate()
     const hint = useSelector((state: PasswordRootState) => state.iceInfo.hint)
     const showHint = useSelector((state: PasswordRootState) => state.ui.showHint)
     if (showHint) {
-        return <div className="text"><em>Password hint: {hint}</em><br/></div>
+        return <div className="text"><em>t.("ice.tangle.clusters-label") {hint}</em><br/></div>
     } else {
         return <></>
     }

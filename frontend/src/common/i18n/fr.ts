@@ -237,6 +237,7 @@ export const fr = {
     "ice.password.timeout-failed": "↺ Impossible de contourner le délai d'attente incrémental.",
     "ice.password.suggested": "↼ Vecteurs d'attaque suggérés : récupérer du mot de passe ou deviner le mot de passe de manière éclairée.",
     "ice.password.accepted": "Mot de passe validé",
+    "ice.password.hint": "Indice du mdp :",
     // word search
     "ice.wordsearch.ctrlf": "Merci de ne pas utiliser la combinaison CTRL-F pour rechercher des lettres. Cela va à l'encontre de l'esprit de ce jeu.",
     "ice.wordsearch.connecting": "[warn]↼ Connexion à l'ICE, initialisation de l'attaque.",

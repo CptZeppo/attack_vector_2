@@ -69,7 +69,7 @@ class SiteStatsEffectService(
                 iceLayer.strength.value
             }
             .let { if (it != null) (it as IceLayer).strength else null }
-        val strengthText = if (maxStrength != null) " " + i18n.t("site-stats.strongest", maxStrength.description) else ""
+        val strengthText = if (maxStrength != null) " " + i18n.t("site-stats.strongest", i18n.t(maxStrength.name)) else ""
 
         connectionService.replyTerminalReceive("${themeService.themeName(type)} ICE ${typeText}${padding}: ${count}${strengthText}")
     }

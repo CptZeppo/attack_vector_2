@@ -105,6 +105,6 @@ class CommandWeakenService(
         iceService.changeIce(node, layer, newIceLayer)
         skillService.useSkillOnSite(skill.id, hackerState.siteId)
 
-        connectionService.replyTerminalReceive(i18n.t("weaken.done", newStrength.description))
+        connectionService.replyTerminalReceive(i18n.t("weaken.done", i18n.t(newStrength.name)))
     }
 }
