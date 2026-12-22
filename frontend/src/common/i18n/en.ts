@@ -237,6 +237,8 @@ export const en = {
     "ice.password.timeout-failed": "↺ Failed to sidestep incremental time-out.",
     "ice.password.suggested": "↼ Suggested attack vectors: retrieve password, informed password guessing.",
     "ice.password.accepted": "Password accepted",
+    "ice.password.hint": "Password hint:",
+
     // word search
     "ice.wordsearch.ctrlf": "Please don't use CTRL-F to find letters. It's against the spirit of this game.",
     "ice.wordsearch.connecting": "[warn]↼ Connecting to ice, initiating attack.",
