@@ -36,11 +36,11 @@ class AutoHackIceByStrengthEffectService(
         val excludedIceTypes = parseExcludedIceTypes(effect)
 
 
-        val orWeakerText = if (strength.value > IceStrength.VERY_WEAK.value) i18n.t("auto-hack-ice-strength.description-or-weaker") else ""
+        val orWeakerText = if (strength.value > IceStrength.VERY_WEAK.value) i18n.t("auto-hack-ice-strength.description-or-weaker") else "."
 
         return i18n.t(
             "auto-hack-ice-strength.description-player",
-            strength.description.lowercase(),
+            i18n.t(strength.name),
             orWeakerText,
             excludedIceTypes.joinToString(", ") { themeService.themeName(it) })
     }
@@ -79,7 +79,7 @@ class AutoHackIceByStrengthEffectService(
         }
         val scriptStrength = parseStrength(effect)
         if (scriptStrength.value < layer.strength.value) {
-            return ScriptExecution(i18n.t("script-effect.too-weak", layer.strength.description))
+            return ScriptExecution(i18n.t("script-effect.too-weak", i18n.t(layer.strength.name)))
         }
 
         return iceEffectHelper.autoHack(layer, hackerState)
